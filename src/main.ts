@@ -1,8 +1,13 @@
 import "./style.css";
-import type { Produit } from "./types";
+import type { Produit, LignePanier } from "./types";
 import { catalogue } from "./catalogue";
 import { formatPrix } from "./outils";
-import "./style.css";
+import {
+  ajouterAuPanier,
+  retirerDuPanier,
+  nombreArticles,
+  totalPanier,
+} from "./panier";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
@@ -50,3 +55,9 @@ function afficherCatalogue(): void {
 }
 
 afficherCatalogue();
+let essai: LignePanier[] = [];
+essai = ajouterAuPanier(essai, catalogue[0]);
+essai = ajouterAuPanier(essai, catalogue[0]);
+essai = ajouterAuPanier(essai, catalogue[2]);
+console.log(nombreArticles(essai), formatPrix(totalPanier(essai)));
+console.log(retirerDuPanier(essai, 1).length);
