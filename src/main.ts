@@ -23,6 +23,7 @@ const zoneTotal = trouver<HTMLElement>("#total");
 const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
+let panier: LignePanier[] = [];
 console.log("La boutique démarre");
 console.log(catalogue);
 console.log(formatPrix(62000));
@@ -43,8 +44,12 @@ function creerCarte(produit: Produit): HTMLElement {
     bouton.textContent = "Épuisé";
     bouton.disabled = true;
   } else {
-    bouton.textContent = "Ajouter au panier";
-  }
+      bouton.textContent = "Ajouter au panier";
+      bouton.addEventListener("click", () => {
+        panier = ajouterAuPanier(panier, produit);
+        afficherPanier();
+      });
+    }
 
   carte.append(titre, prix, bouton);
   return carte;
@@ -61,3 +66,26 @@ essai = ajouterAuPanier(essai, catalogue[0]);
 essai = ajouterAuPanier(essai, catalogue[2]);
 console.log(nombreArticles(essai), formatPrix(totalPanier(essai)));
 console.log(retirerDuPanier(essai, 1).length);
+function creerLignePanier(ligne: LignePanier): HTMLLIElement {
+  const element = document.createElement("li");
+  const montant = ligne.produit.prix * ligne.quantite;
+  element.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(montant)}`;
+
+  const bouton = document.createElement("button");
+  bouton.type = "button";
+  bouton.textContent = "Retirer";
+  bouton.addEventListener("click", () => {
+    panier = retirerDuPanier(panier, ligne.produit.id);
+    afficherPanier();
+  });
+
+  element.append(bouton);
+  return element;
+}
+
+function afficherPanier(): void {
+  listePanier.replaceChildren(...panier.map(creerLignePanier));
+  zoneTotal.textContent = formatPrix(totalPanier(panier));
+  compteur.textContent = String(nombreArticles(panier));
+}
+afficherPanier();
