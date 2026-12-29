@@ -1,7 +1,7 @@
 import "./style.css";
+import type { Produit } from "./types";
 import { catalogue } from "./catalogue";
 import { formatPrix } from "./outils";
-
 import "./style.css";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -21,3 +21,32 @@ const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 console.log("La boutique démarre");
 console.log(catalogue);
 console.log(formatPrix(62000));
+function creerCarte(produit: Produit): HTMLElement {
+  const carte = document.createElement("article");
+  carte.className = "carte";
+
+  const titre = document.createElement("h3");
+  titre.textContent = produit.nom;
+
+  const prix = document.createElement("p");
+  prix.className = "prix";
+  prix.textContent = formatPrix(produit.prix);
+
+  const bouton = document.createElement("button");
+  bouton.type = "button";
+  if (produit.stock === 0) {
+    bouton.textContent = "Épuisé";
+    bouton.disabled = true;
+  } else {
+    bouton.textContent = "Ajouter au panier";
+  }
+
+  carte.append(titre, prix, bouton);
+  return carte;
+}
+
+function afficherCatalogue(): void {
+  zoneCatalogue.replaceChildren(...catalogue.map(creerCarte));
+}
+
+afficherCatalogue();
